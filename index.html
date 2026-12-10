@@ -8,12 +8,12 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#"><b>AH</b><span><strong>AI HUMANIZER STUDIO</strong><small>LOCAL AUDIO WORKSTATION · V1.0</small></span></a>
+  <a class="brand" href="#"><b>AH</b><span><strong>AI HUMANIZER STUDIO</strong><small>LOCAL AUDIO WORKSTATION · V1.1</small></span></a>
   <div class="privacy"><i></i> AUDIO STAYS ON YOUR DEVICE</div>
-  <a class="repo" href="https://github.com/" target="_blank" rel="noreferrer">GITHUB ↗</a>
+  <a class="repo" href="https://github.com/HumanizerStudio/humanizerstudio.github.io" target="_blank" rel="noreferrer">GITHUB ↗</a>
 </header>
 <main>
-<section class="hero"><div><label>AI MUSIC PROCESSING / RELEASE 1.0</label><h1>Humanize the sound.<br><em>Keep the music yours.</em></h1><p>Full-mix and multistem processing with hands-on DSP, loudness analysis, peak control and WAV export. No server upload required.</p></div><div class="hero-chip"><span>DSP ENGINE</span><b>WEB AUDIO</b><small>LOCAL · NON-DESTRUCTIVE SOURCE</small></div></section>
+<section class="hero"><div><label>AI MUSIC PROCESSING / RELEASE 1.1</label><h1>Humanize the sound.<br><em>Keep the music yours.</em></h1><p>Full-mix and multistem processing with hands-on DSP, loudness analysis, peak control and WAV export. No server upload required.</p></div><div class="hero-chip"><span>DSP ENGINE</span><b>WEB AUDIO</b><small>LOCAL · NON-DESTRUCTIVE SOURCE</small></div></section>
 <div class="layout">
 <aside class="panel sources">
   <div class="heading"><span>01 / SESSION FILES</span><small>IMPORT AUDIO</small></div>
@@ -56,8 +56,21 @@
     <div class="master-note">Integrated loudness uses a browser-side BS.1770-style K-weighting and gating implementation. True-peak protection uses 4× interpolation estimates plus a safety margin. Always verify final masters with a dedicated certified meter.</div>
   </section>
 
+  <section class="panel score-panel">
+    <div class="heading"><span>05 / NATURAL SOUND SCORE</span><small>ENGINEERING ESTIMATE · NOT AI DETECTION</small></div>
+    <div class="score-layout">
+      <div class="score-main"><strong id="naturalScore">—</strong><span>/ 100</span><small id="scoreLabel">Render audio to calculate</small></div>
+      <div class="score-details">
+        <div><span>Dynamic integrity</span><b id="scoreDynamics">—</b></div>
+        <div><span>Peak headroom</span><b id="scoreHeadroom">—</b></div>
+        <div><span>Stereo integrity</span><b id="scoreStereo">—</b></div>
+        <div><span>Loudness balance</span><b id="scoreLoudness">—</b></div>
+      </div>
+    </div>
+    <p class="footnote">This score evaluates measurable audio properties and mix integrity. It does not estimate whether a recording is human-made or predict external AI-detector results.</p>
+  </section>
   <section class="panel analysis">
-    <div class="heading"><span>05 / ANALYSIS</span><small>INPUT / RENDER</small></div>
+    <div class="heading"><span>06 / ANALYSIS</span><small>INPUT / RENDER</small></div>
     <div class="metrics">
       <div><small>INPUT LUFS-I*</small><b id="inLufs">—</b></div><div><small>OUTPUT LUFS-I*</small><b id="outLufs">—</b></div>
       <div><small>TRUE PEAK*</small><b id="peak">—</b></div><div><small>RMS</small><b id="rms">—</b></div>
@@ -71,6 +84,6 @@
 </section>
 </div>
 </main>
-<footer><span>AI HUMANIZER STUDIO · V1.0</span><span>LOCAL-FIRST DSP · NO AI-PROVENANCE REMOVAL</span></footer>
+<footer><span>AI HUMANIZER STUDIO · V1.1</span><span>LOCAL-FIRST DSP · NO AI-PROVENANCE REMOVAL</span></footer>
 <script src="app.js"></script>
 </body></html>

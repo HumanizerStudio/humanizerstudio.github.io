@@ -38,3 +38,4 @@ Recent desktop Chrome, Edge and Firefox are recommended. Safari support depends 
 
 ## License
 No third-party source code is bundled. Add a license file before public redistribution.
+\n\n## V1.1 update\n\n- Added a transparent Natural Sound Score based on dynamics, peak headroom, stereo integrity, and loudness balance.\n- The score is an engineering heuristic, not an AI detector or authorship estimate.\n- Updated the repository link in the header.\n
