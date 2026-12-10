@@ -53,3 +53,14 @@ No third-party source code is bundled. Add a license file before public redistri
 - Added a local production-provenance checklist and downloadable JSON report.
 - The app does not remove AI provenance signals, attempt to bypass ARCcloud or other screening, or certify human authorship. The report is a record of user attestations and measured audio properties only.
 - Browser-side spectral and loudness estimates are approximations. Scores are diagnostic heuristics, not objective measures of musicality or naturalness; always listen critically and verify masters with trusted meters.
+
+## V1.4 — Adaptive quality-first DSP
+- Added source-aware conservative scaling for micro-dynamics and saturation.
+- Improved harmonic coloration using four interpolation points per sample.
+- Reduced the transient enhancement ceiling to limit brittle attacks.
+- Reduced wow/flutter depth and made it zero by default in the reset preset.
+- Reduced analog-noise amplitude; noise remains off by default.
+- Avoids a default 20 Hz high-pass pass; filtering is applied only when the cutoff is raised above 20 Hz.
+- Constrains stereo width adjustment to a conservative 75–120% range.
+- Removed the distribution documentation/provenance checklist UI as requested.
+- This release is designed for sound quality. It does not attempt to bypass AI screening or disguise AI-generated content.

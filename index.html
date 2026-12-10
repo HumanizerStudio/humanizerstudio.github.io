@@ -33,16 +33,16 @@
   </section>
 
   <section class="panel">
-    <div class="heading"><span>03 / HUMANIZATION & TONE</span><small>GLOBAL PROCESSING</small></div>
+    <div class="heading"><span>03 / HUMANIZATION & TONE</span><small>ADAPTIVE QUALITY PROCESSING</small></div>
     <div class="module-grid">
-      <div class="module"><div><b>MICRO-DYNAMICS</b><output id="dynVal">12%</output></div><p>Envelope-based transient shaping.</p><input id="dyn" type="range" min="0" max="40" value="12"></div>
-      <div class="module"><div><b>TAPE SATURATION</b><output id="satVal">10%</output></div><p>Soft harmonic coloration with oversampling.</p><input id="sat" type="range" min="0" max="50" value="10"></div>
-      <div class="module"><div><b>WOW & FLUTTER</b><output id="wowVal">3%</output></div><p>Subtle modulated resampling.</p><input id="wow" type="range" min="0" max="20" value="3"></div>
-      <div class="module"><div><b>ANALOG NOISE</b><output id="noiseVal">0%</output></div><p>Optional low-level noise texture.</p><input id="noise" type="range" min="0" max="20" value="0"></div>
+      <div class="module"><div><b>MICRO-DYNAMICS</b><output id="dynVal">12%</output></div><p>Adaptive transient shaping with conservative gain limits.</p><input id="dyn" type="range" min="0" max="40" value="12"></div>
+      <div class="module"><div><b>TAPE SATURATION</b><output id="satVal">10%</output></div><p>Gentle four-step interpolated harmonic coloration.</p><input id="sat" type="range" min="0" max="50" value="10"></div>
+      <div class="module"><div><b>WOW & FLUTTER</b><output id="wowVal">3%</output></div><p>Optional, very subtle modulation; off by default.</p><input id="wow" type="range" min="0" max="20" value="3"></div>
+      <div class="module"><div><b>ANALOG NOISE</b><output id="noiseVal">0%</output></div><p>Optional low-level texture; off by default.</p><input id="noise" type="range" min="0" max="20" value="0"></div>
       <div class="module"><div><b>STEREO WIDTH</b><output id="widthVal">100%</output></div><p>Mid/side width adjustment.</p><input id="width" type="range" min="50" max="150" value="100"></div>
       <div class="module"><div><b>HIGH-PASS FILTER</b><output id="hpVal">20 Hz</output></div><p>Remove unwanted subsonic energy.</p><input id="hp" type="range" min="20" max="120" value="20"></div>
     </div>
-    <div class="row-actions"><button id="reset" class="secondary">RESET DSP</button><label class="toggle"><input id="dither" type="checkbox" checked> Dither 16/24-bit export</label></div>
+    <div class="row-actions"><button id="reset" class="secondary">RESET DSP</button><label class="toggle"><input id="adaptive" type="checkbox" checked> Adaptive processing</label><label class="toggle"><input id="dither" type="checkbox" checked> Dither 16/24-bit export</label></div>
   </section>
 
   <section class="panel">
@@ -74,17 +74,6 @@
       <div><small>STEREO SIDE ENERGY</small><b id="diagStereo">—</b></div>
     </div>
     <p class="footnote" id="scoreFootnote">Scores are heuristic audio diagnostics. They cannot determine whether a recording is human-made, predict ARCcloud or other distributor decisions, or guarantee artistic quality.</p>
-  </section>
-  <section class="panel analysis">
-    <div class="heading"><span>06 / DISTRIBUTION DOCUMENTATION</span><small>PROVENANCE & TECHNICAL CHECKLIST</small></div>
-    <div class="provenance">
-      <p>AI screening status: <b>Not evaluated</b>. This application does not remove AI provenance signals or bypass distributor screening.</p>
-      <label><input type="checkbox" id="provVocal"> I have retained original human vocal recordings (if applicable).</label>
-      <label><input type="checkbox" id="provProject"> I have retained DAW sessions, stems and export history.</label>
-      <label><input type="checkbox" id="provRights"> I have reviewed the source material and applicable distribution rights.</label>
-      <button id="exportReport" type="button" class="secondary">EXPORT PRODUCTION REPORT</button>
-      <small id="reportStatus">Checklist is local to this browser session.</small>
-    </div>
   </section>
   <section class="panel analysis">
     <div class="heading"><span>07 / ANALYSIS</span><small>INPUT / RENDER</small></div>
