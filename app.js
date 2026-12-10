@@ -113,11 +113,6 @@ function showNaturalSoundScore(buf){
   $("diagStereo").textContent=q.side+"% side energy · "+q.corr+" corr";
   $("scoreLabel").textContent=q.total>=90?"Strong measured indicators":q.total>=75?"Generally healthy — review details":q.total>=60?"Several areas deserve listening review":"Technical or balance issues detected";
 }
-$("exportReport").onclick=()=>{
-  const report={application:"AI Humanizer Studio V1.3",generatedAt:new Date().toISOString(),notice:"This report documents technical audio measurements and user attestations. It is not an AI-authorship certificate and does not predict distributor screening outcomes.",checks:{originalHumanVocalsRetained:$("provVocal").checked,dawSessionsStemsAndExportHistoryRetained:$("provProject").checked,sourceMaterialAndDistributionRightsReviewed:$("provRights").checked},audioMetrics:S.rendered?naturalSoundScore(S.rendered):null};
-  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="ai-humanizer-production-report.json";link.click();URL.revokeObjectURL(url);$("reportStatus").textContent="Production report exported.";
-};
-
 function peak4(buf){let peak=0;for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=0;i<a.length;i++){const v=a[i];peak=Math.max(peak,Math.abs(v));if(i){const p=a[i-1];for(let k=1;k<4;k++)peak=Math.max(peak,Math.abs(p+(v-p)*k/4));}}}return peak;}
 function master(buf){let target=$("target").value,ceiling=Math.pow(10,(+$("ceiling").value)/20),lufs=kWeightedLufs(buf),gain=1;if(target!=="off"&&Number.isFinite(lufs))gain=Math.pow(10,(+target-lufs)/20);let tp=peak4(buf),maxGain=tp>0?ceiling/tp:1;gain=Math.min(gain,maxGain);const out=new AudioBuffer({length:buf.length,numberOfChannels:buf.numberOfChannels,sampleRate:buf.sampleRate});for(let c=0;c<buf.numberOfChannels;c++){const src=buf.getChannelData(c),dst=out.getChannelData(c);for(let i=0;i<src.length;i++)dst[i]=src[i]*gain;}return out;}
 function toMono(buf){const o=new AudioBuffer({length:buf.length,numberOfChannels:1,sampleRate:buf.sampleRate}),a=o.getChannelData(0);for(let c=0;c<buf.numberOfChannels;c++){const x=buf.getChannelData(c);for(let i=0;i<a.length;i++)a[i]+=x[i]/buf.numberOfChannels;}return o;}
