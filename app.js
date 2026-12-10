@@ -17,7 +17,7 @@ function renderStats(buf,input=false){const s=stats(buf),tp=db(truePeakEstimate(
 function waveform(buf){const c=$("wave"),g=c.getContext("2d"),w=c.width,h=c.height,mid=h/2;g.clearRect(0,0,w,h);g.fillStyle="#0c131d";g.fillRect(0,0,w,h);g.strokeStyle="#263447";for(let y=0;y<5;y++){g.beginPath();g.moveTo(0,y*h/4);g.lineTo(w,y*h/4);g.stroke();}const a=buf.getChannelData(0),step=Math.max(1,Math.floor(a.length/w));g.strokeStyle="#b1f17e";g.beginPath();for(let x=0;x<w;x++){let mn=1,mx=-1;for(let j=0;j<step&&x*step+j<a.length;j++){let v=a[x*step+j];mn=Math.min(mn,v);mx=Math.max(mx,v);}g.moveTo(x,mid+mn*mid*.85);g.lineTo(x,mid+mx*mid*.85);}g.stroke();$("waveEmpty").hidden=true;}
 function renderTrackUI(){ $("trackCount").textContent=S.tracks.length;$("tracks").innerHTML="";if(!S.tracks.length){$("tracks").innerHTML='<p class="empty">No tracks loaded.</p>';return;}S.tracks.forEach((t,i)=>{const d=document.createElement("div");d.className="track";d.innerHTML=`<span class="glyph">♫</span><span class="name"><strong title="${esc(t.name)}">${esc(t.name)}</strong><small>${fmt(t.buffer.duration)} · ${t.buffer.numberOfChannels}ch</small></span><button aria-label="Remove track">×</button>`;d.querySelector("button").onclick=()=>{S.tracks.splice(i,1);refresh();};$("tracks").append(d);});}
 function renderMixer(){const el=$("mixer");el.innerHTML="";if(!S.tracks.length){el.innerHTML='<p class="empty">Import multiple files to build a stem mix.</p>';return;}S.tracks.forEach((t,i)=>{const d=document.createElement("div");d.className="mixrow";d.innerHTML=`<div class="mixname"><b title="${esc(t.name)}">${esc(t.name)}</b><small>${fmt(t.buffer.duration)}</small></div><output id="gain${i}">${t.gain.toFixed(1)} dB</output><label>LEVEL<input aria-label="Track level" data-i="${i}" data-k="gain" type="range" min="-36" max="6" step=".1" value="${t.gain}"></label><label>PAN<input aria-label="Track pan" data-i="${i}" data-k="pan" type="range" min="-100" max="100" value="${t.pan}"></label><button class="${t.mute?"on":""}" data-i="${i}" data-k="mute">M</button><button class="${t.solo?"on":""}" data-i="${i}" data-k="solo">S</button>`;el.append(d);});el.querySelectorAll("input").forEach(x=>x.oninput=()=>{const t=S.tracks[+x.dataset.i];t[x.dataset.k]=+x.value;if(x.dataset.k==="gain")$("gain"+x.dataset.i).value=t.gain.toFixed(1)+" dB";});el.querySelectorAll("button").forEach(x=>x.onclick=()=>{const t=S.tracks[+x.dataset.i];t[x.dataset.k]=!t[x.dataset.k];renderMixer();});}
-function refresh(){renderTrackUI();renderMixer();const has=S.tracks.length>0;$("render").disabled=!has||S.busy;$("play").disabled=!has;$("stop").disabled=!has;$("seek").disabled=!has;$("sessionTitle").textContent=has?S.tracks[0].name:"New session";$("sessionInfo").textContent=has?`${S.tracks.length} source file(s) · ${S.mode==="full"?"full mix":"multistem mixer"}`:"Import audio to begin.";if(has){waveform(S.tracks[0].buffer);renderStats(S.tracks[0].buffer,true);preview(S.tracks[0].buffer);}else{$("waveEmpty").hidden=false;["inLufs","outLufs","peak","rms","duration","rate","naturalScore","scoreDynamics","scoreHeadroom","scoreStereo","scoreLoudness"].forEach(k=>$(k).textContent="—");$("scoreLabel").textContent="Render audio to calculate";stop();}S.rendered=null;$("export").disabled=true;}
+function refresh(){renderTrackUI();renderMixer();const has=S.tracks.length>0;$("render").disabled=!has||S.busy;$("play").disabled=!has;$("stop").disabled=!has;$("seek").disabled=!has;$("sessionTitle").textContent=has?S.tracks[0].name:"New session";$("sessionInfo").textContent=has?`${S.tracks.length} source file(s) · ${S.mode==="full"?"full mix":"multistem mixer"}`:"Import audio to begin.";if(has){waveform(S.tracks[0].buffer);renderStats(S.tracks[0].buffer,true);preview(S.tracks[0].buffer);}else{$("waveEmpty").hidden=false;["inLufs","outLufs","peak","rms","duration","rate","naturalScore","scoreQuality","scoreNatural","scoreProduction","scoreTechnical","diagDynamics","diagBrightness","diagTransients","diagStereo"].forEach(k=>$(k).textContent="—");$("scoreLabel").textContent="Render audio to calculate";stop();}S.rendered=null;$("export").disabled=true;}
 async function addFiles(list){for(const f of [...list]){try{const b=await ctx.decodeAudioData(await f.arrayBuffer());S.tracks.push({name:f.name,buffer:b,gain:0,pan:0,mute:false,solo:false});}catch(e){msg(`Could not decode ${f.name}; codec may not be supported by this browser.`,"err");}}refresh();if(S.tracks.length)msg("Audio imported. Adjust stem levels and DSP, then render.","ok");}
 $("files").onchange=e=>addFiles(e.target.files);const drop=$("drop");["dragover","dragenter"].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.add("drag")}));["dragleave","drop"].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.remove("drag")}));drop.ondrop=e=>addFiles(e.dataTransfer.files);
 $("clear").onclick=()=>{S.tracks=[];refresh();stop();msg("Session cleared.");};
@@ -54,51 +54,57 @@ function kWeightedLufs(buf){const sr=buf.sampleRate,block=Math.max(1,Math.floor(
 
 function naturalSoundScore(buf){
   const s=stats(buf),tp=peak4(buf),tpDb=tp>0?20*Math.log10(tp):-120;
+  const sr=buf.sampleRate,n=buf.length,ch=buf.numberOfChannels;
+  let corr=1,sideEnergy=0,midEnergy=0;
+  if(ch>=2){const l=buf.getChannelData(0),r=buf.getChannelData(1);let xy=0,xx=0,yy=0;const step=Math.max(1,Math.floor(n/150000));for(let i=0;i<n;i+=step){const x=l[i],y=r[i],m=(x+y)*.5,d=(x-y)*.5;xy+=x*y;xx+=x*x;yy+=y*y;midEnergy+=m*m;sideEnergy+=d*d;}corr=xx&&yy?xy/Math.sqrt(xx*yy):1;}
+  // Short-term RMS variability and transient crest estimates over 50 ms windows.
+  const win=Math.max(256,Math.floor(sr*.05)),rmsWindows=[],peakWindows=[];
+  for(let c=0;c<ch;c++){const x=buf.getChannelData(c);for(let st=0;st+win<=n;st+=win){let e=0,p=0;for(let i=st;i<st+win;i++){const v=x[i];e+=v*v;p=Math.max(p,Math.abs(v));}rmsWindows.push(Math.sqrt(e/win));peakWindows.push(p);}}
+  const active=rmsWindows.filter(v=>v>1e-5),mean=active.length?active.reduce((x,y)=>x+y,0)/active.length:0;
+  const variance=active.length?active.reduce((q,v)=>q+(v-mean)**2,0)/active.length:0;
+  const shortTermCv=mean?Math.sqrt(variance)/mean:0;
   const crest=s.rms>0?20*Math.log10(tp/s.rms):0;
-  // Estimate stereo correlation and mono-fold compatibility using sampled frames.
-  let corr=1,sideRatio=0;
-  if(buf.numberOfChannels>=2){
-    const l=buf.getChannelData(0),r=buf.getChannelData(1);
-    let xy=0,xx=0,yy=0,mid=0,side=0;
-    const step=Math.max(1,Math.floor(buf.length/160000));
-    for(let i=0;i<buf.length;i+=step){
-      const x=l[i],y=r[i],m=(x+y)*.5,d=(x-y)*.5;
-      xy+=x*y;xx+=x*x;yy+=y*y;mid+=m*m;side+=d*d;
-    }
-    corr=xx&&yy?xy/Math.sqrt(xx*yy):1;
-    sideRatio=mid+side?side/(mid+side):0;
-  }
-  // Count clipped samples and estimate peak safety; do not reward excessive headroom.
-  let clipped=0,sampleCount=0;
-  for(let c=0;c<buf.numberOfChannels;c++){
-    const x=buf.getChannelData(c),step=Math.max(1,Math.floor(x.length/250000));
-    for(let i=0;i<x.length;i+=step){sampleCount++;if(Math.abs(x[i])>=.999)clipped++;}
-  }
-  const clipPct=sampleCount?clipped/sampleCount*100:0;
-  const peakScore=tpDb<=-1.0?100:tpDb<=-.3?88:tpDb<0?65:0;
-  // Broad guardrails, not a claim that one crest factor is universally ideal.
-  const dynamicsScore=crest>=7&&crest<=20?100:crest>=5&&crest<7?82:crest>20&&crest<=24?82:crest>=3&&crest<5?60:crest>24?60:35;
-  // Mono compatibility: penalize meaningful negative correlation, not narrow/centered mixes.
-  const stereoScore=buf.numberOfChannels===1?80:(corr>=0?100:corr>=-.1?80:corr>=-.3?55:25);
-  const clippingScore=clipPct===0?100:clipPct<.01?75:clipPct<.1?40:0;
-  const loud=kWeightedLufs(buf);
-  // Loudness is reported separately; scoring rewards neither -14 LUFS nor loudness maximization.
-  const loudnessScore=Number.isFinite(loud)?(loud>-8?55:loud>-10?75:loud>-24?100:loud>-30?85:65):50;
-  const total=Math.round(dynamicsScore*.30+peakScore*.25+stereoScore*.20+clippingScore*.15+loudnessScore*.10);
-  return {total,dynamics:dynamicsScore,peak:peakScore,stereo:stereoScore,loudness:loudnessScore,
-    crest:crest.toFixed(1),tp:tpDb.toFixed(1),corr:corr.toFixed(2),side:(sideRatio*100).toFixed(1),clip:clipPct.toFixed(4),lufs:Number.isFinite(loud)?loud.toFixed(1):"—"};
+  const transientRatio=active.length?peakWindows.reduce((q,v)=>q+v,0)/Math.max(1,active.length)/(mean||1):0;
+  // Spectral brightness from sampled zero-crossing-free spectral centroid approximation using Goertzel bins.
+  const mono=new Float32Array(Math.min(n,Math.floor(sr*8))),take=mono.length;
+  for(let i=0;i<take;i++){let v=0;for(let c=0;c<ch;c++)v+=buf.getChannelData(c)[i]/ch;mono[i]=v;}
+  function bandPower(freq){const w=2*Math.PI*freq/sr,co=2*Math.cos(w);let q0=0,q1=0,q2=0;for(let i=0;i<take;i++){q0=mono[i]+co*q1-q2;q2=q1;q1=q0;}return Math.max(0,q1*q1+q2*q2-co*q1*q2);}
+  const freqs=[80,160,315,630,1000,2000,4000,8000,12000].filter(f=>f<sr*.48);
+  let totalP=0,weighted=0;freqs.forEach(f=>{const p=bandPower(f);totalP+=p;weighted+=p*f;});
+  const centroid=totalP?weighted/totalP:0;
+  let clipped=0,count=0;for(let c=0;c<ch;c++){const x=buf.getChannelData(c),step=Math.max(1,Math.floor(n/200000));for(let i=0;i<n;i+=step){count++;if(Math.abs(x[i])>=.999)clipped++;}}
+  const clipPct=count?clipped/count*100:0,lufs=kWeightedLufs(buf);
+  const peakScore=tpDb<=-1?100:tpDb<=-.3?88:tpDb<0?60:0;
+  const clipScore=clipPct===0?100:clipPct<.005?85:clipPct<.05?55:0;
+  const dynamicsScore=crest>=7&&crest<=18?90:crest>=5&&crest<7?78:crest>18&&crest<=22?78:crest>=3&&crest<5?55:crest>22?55:35;
+  const variationScore=shortTermCv>=.25&&shortTermCv<=1.8?85:shortTermCv>=.12&&shortTermCv<.25?72:shortTermCv>1.8&&shortTermCv<2.5?65:50;
+  const transientScore=transientRatio>=2&&transientRatio<=8?85:transientRatio>1.3&&transientRatio<12?70:50;
+  const stereoScore=ch===1?70:(corr>=-.05?90:corr>=-.25?65:35);
+  const loudScore=Number.isFinite(lufs)?(lufs>-8?45:lufs>-10?70:lufs>-26?88:70):50;
+  const quality=Math.round(dynamicsScore*.25+peakScore*.20+clipScore*.25+loudScore*.15+stereoScore*.15);
+  const natural=Math.round(variationScore*.4+transientScore*.35+stereoScore*.25);
+  const production=Math.round(loudScore*.25+dynamicsScore*.25+stereoScore*.2+clipScore*.15+peakScore*.15);
+  const technical=Math.round(peakScore*.3+clipScore*.35+stereoScore*.2+(Number.isFinite(lufs)?90:40)*.15);
+  const total=Math.round(quality*.35+natural*.30+production*.20+technical*.15);
+  return {total,quality,natural,production,technical,crest:crest.toFixed(1),tp:tpDb.toFixed(1),corr:corr.toFixed(2),side:((midEnergy+sideEnergy)?sideEnergy/(midEnergy+sideEnergy)*100:0).toFixed(1),clip:clipPct.toFixed(4),lufs:Number.isFinite(lufs)?lufs.toFixed(1):"—",cv:shortTermCv.toFixed(2),transient:transientRatio.toFixed(2),centroid:Math.round(centroid)};
 }
 function showNaturalSoundScore(buf){
   const q=naturalSoundScore(buf);
   $("naturalScore").textContent=q.total;
-  $("scoreDynamics").textContent=q.crest+" dB crest · "+q.dynamics+"/100";
-  $("scoreHeadroom").textContent=q.tp+" dBTP · "+q.peak+"/100";
-  $("scoreStereo").textContent=q.corr+" corr · "+q.stereo+"/100";
-  $("scoreLoudness").textContent=q.lufs+" LUFS · "+q.loudness+"/100";
-  $("scoreLabel").textContent=q.total>=90?"Strong measured technical balance":q.total>=75?"Generally healthy — inspect details":q.total>=55?"Review dynamics, peaks or stereo":"Potential technical issues detected";
-  const note=document.querySelector(".score-panel .footnote");
-  if(note)note.textContent="Heuristic mix-health indicator based on crest factor, true-peak headroom, mono compatibility and loudness guardrails. It cannot measure musicality, vocal expression or human authorship. No single score guarantees a good-sounding master.";
+  $("scoreQuality").textContent=q.quality+"/100";
+  $("scoreNatural").textContent=q.natural+"/100";
+  $("scoreProduction").textContent=q.production+"/100";
+  $("scoreTechnical").textContent=q.technical+"/100";
+  $("diagDynamics").textContent=q.cv+" CV · "+q.crest+" dB crest";
+  $("diagBrightness").textContent=q.centroid+" Hz";
+  $("diagTransients").textContent=q.transient+" peak/RMS";
+  $("diagStereo").textContent=q.side+"% side energy · "+q.corr+" corr";
+  $("scoreLabel").textContent=q.total>=90?"Strong measured indicators":q.total>=75?"Generally healthy — review details":q.total>=60?"Several areas deserve listening review":"Technical or balance issues detected";
 }
+$("exportReport").onclick=()=>{
+  const report={application:"AI Humanizer Studio V1.3",generatedAt:new Date().toISOString(),notice:"This report documents technical audio measurements and user attestations. It is not an AI-authorship certificate and does not predict distributor screening outcomes.",checks:{originalHumanVocalsRetained:$("provVocal").checked,dawSessionsStemsAndExportHistoryRetained:$("provProject").checked,sourceMaterialAndDistributionRightsReviewed:$("provRights").checked},audioMetrics:S.rendered?naturalSoundScore(S.rendered):null};
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="ai-humanizer-production-report.json";link.click();URL.revokeObjectURL(url);$("reportStatus").textContent="Production report exported.";
+};
 
 function peak4(buf){let peak=0;for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=0;i<a.length;i++){const v=a[i];peak=Math.max(peak,Math.abs(v));if(i){const p=a[i-1];for(let k=1;k<4;k++)peak=Math.max(peak,Math.abs(p+(v-p)*k/4));}}}return peak;}
 function master(buf){let target=$("target").value,ceiling=Math.pow(10,(+$("ceiling").value)/20),lufs=kWeightedLufs(buf),gain=1;if(target!=="off"&&Number.isFinite(lufs))gain=Math.pow(10,(+target-lufs)/20);let tp=peak4(buf),maxGain=tp>0?ceiling/tp:1;gain=Math.min(gain,maxGain);const out=new AudioBuffer({length:buf.length,numberOfChannels:buf.numberOfChannels,sampleRate:buf.sampleRate});for(let c=0;c<buf.numberOfChannels;c++){const src=buf.getChannelData(c),dst=out.getChannelData(c);for(let i=0;i<src.length;i++)dst[i]=src[i]*gain;}return out;}

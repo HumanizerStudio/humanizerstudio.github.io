@@ -57,20 +57,37 @@
   </section>
 
   <section class="panel score-panel">
-    <div class="heading"><span>05 / NATURAL SOUND SCORE</span><small>MIX HEALTH HEURISTIC · NOT AI DETECTION</small></div>
+    <div class="heading"><span>05 / QUALITY & NATURALNESS</span><small>MEASURED AUDIO DIAGNOSTICS · NOT AI DETECTION</small></div>
     <div class="score-layout">
       <div class="score-main"><strong id="naturalScore">—</strong><span>/ 100</span><small id="scoreLabel">Render audio to calculate</small></div>
       <div class="score-details">
-        <div><span>Crest factor / dynamics</span><b id="scoreDynamics">—</b></div>
-        <div><span>True-peak headroom</span><b id="scoreHeadroom">—</b></div>
-        <div><span>Mono compatibility</span><b id="scoreStereo">—</b></div>
-        <div><span>Integrated loudness</span><b id="scoreLoudness">—</b></div>
+        <div><span>Audio quality</span><b id="scoreQuality">—</b></div>
+        <div><span>Naturalness proxies</span><b id="scoreNatural">—</b></div>
+        <div><span>Production balance</span><b id="scoreProduction">—</b></div>
+        <div><span>Technical integrity</span><b id="scoreTechnical">—</b></div>
       </div>
     </div>
-    <p class="footnote">This score evaluates measurable audio properties and mix integrity. It does not estimate whether a recording is human-made or predict external AI-detector results.</p>
+    <div class="diagnostic-grid">
+      <div><small>SHORT-TERM DYNAMICS</small><b id="diagDynamics">—</b></div>
+      <div><small>SPECTRAL BRIGHTNESS</small><b id="diagBrightness">—</b></div>
+      <div><small>TRANSIENT ACTIVITY</small><b id="diagTransients">—</b></div>
+      <div><small>STEREO SIDE ENERGY</small><b id="diagStereo">—</b></div>
+    </div>
+    <p class="footnote" id="scoreFootnote">Scores are heuristic audio diagnostics. They cannot determine whether a recording is human-made, predict ARCcloud or other distributor decisions, or guarantee artistic quality.</p>
   </section>
   <section class="panel analysis">
-    <div class="heading"><span>06 / ANALYSIS</span><small>INPUT / RENDER</small></div>
+    <div class="heading"><span>06 / DISTRIBUTION DOCUMENTATION</span><small>PROVENANCE & TECHNICAL CHECKLIST</small></div>
+    <div class="provenance">
+      <p>AI screening status: <b>Not evaluated</b>. This application does not remove AI provenance signals or bypass distributor screening.</p>
+      <label><input type="checkbox" id="provVocal"> I have retained original human vocal recordings (if applicable).</label>
+      <label><input type="checkbox" id="provProject"> I have retained DAW sessions, stems and export history.</label>
+      <label><input type="checkbox" id="provRights"> I have reviewed the source material and applicable distribution rights.</label>
+      <button id="exportReport" type="button" class="secondary">EXPORT PRODUCTION REPORT</button>
+      <small id="reportStatus">Checklist is local to this browser session.</small>
+    </div>
+  </section>
+  <section class="panel analysis">
+    <div class="heading"><span>07 / ANALYSIS</span><small>INPUT / RENDER</small></div>
     <div class="metrics">
       <div><small>INPUT LUFS-I*</small><b id="inLufs">—</b></div><div><small>OUTPUT LUFS-I*</small><b id="outLufs">—</b></div>
       <div><small>TRUE PEAK*</small><b id="peak">—</b></div><div><small>RMS</small><b id="rms">—</b></div>

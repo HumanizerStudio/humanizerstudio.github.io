@@ -46,3 +46,10 @@ No third-party source code is bundled. Add a license file before public redistri
 - Stereo score measures mono-fold compatibility and does not reward correlation near +1 as a proxy for width.
 - Loudness is reported in LUFS; scoring uses broad overload guardrails rather than rewarding a fixed streaming target.
 - Score remains a heuristic mix-health indicator, not a measure of human authorship, musicality, or vocal expression.
+
+## V1.3 — Quality diagnostics and provenance
+- Replaced the single broad score with four weighted heuristic dimensions: audio quality (35%), naturalness proxies (30%), production balance (20%), and technical integrity (15%).
+- Added sampled short-term RMS variation, crest factor, transient peak/RMS proxy, spectral brightness estimate, stereo side-energy and correlation, clipping estimate, loudness and peak measurements.
+- Added a local production-provenance checklist and downloadable JSON report.
+- The app does not remove AI provenance signals, attempt to bypass ARCcloud or other screening, or certify human authorship. The report is a record of user attestations and measured audio properties only.
+- Browser-side spectral and loudness estimates are approximations. Scores are diagnostic heuristics, not objective measures of musicality or naturalness; always listen critically and verify masters with trusted meters.
