@@ -53,25 +53,51 @@ function kWeightedLufs(buf){const sr=buf.sampleRate,block=Math.max(1,Math.floor(
 }
 
 function naturalSoundScore(buf){
-  const s=stats(buf),peak=peak4(buf),crest=s.rms>0?20*Math.log10(peak/s.rms):0;
-  const headroom=peak>0?-20*Math.log10(peak):60;
-  let corr=1;
-  if(buf.numberOfChannels>=2){const l=buf.getChannelData(0),r=buf.getChannelData(1);let xy=0,xx=0,yy=0;const step=Math.max(1,Math.floor(buf.length/120000));for(let i=0;i<buf.length;i+=step){xy+=l[i]*r[i];xx+=l[i]*l[i];yy+=r[i]*r[i];}corr=xx&&yy?xy/Math.sqrt(xx*yy):1;}
-  const dynamics=Math.max(0,Math.min(100,100-Math.abs(crest-12)*4.2));
-  const peakScore=Math.max(0,Math.min(100,headroom<0?0:headroom<0.5?35:headroom<1?65:headroom<2?88:100));
-  const stereoScore=buf.numberOfChannels===1?75:Math.max(0,Math.min(100,100-Math.max(0,Math.abs(corr)-.98)*500-Math.max(0,-.15-corr)*180));
-  const loud=kWeightedLufs(buf),loudScore=Number.isFinite(loud)?Math.max(0,100-Math.abs(loud+14)*5):50;
-  const total=Math.round(dynamics*.35+peakScore*.20+stereoScore*.20+loudScore*.25);
-  return {total,dynamics:Math.round(dynamics),peak:Math.round(peakScore),stereo:Math.round(stereoScore),loudness:Math.round(loudScore)};
+  const s=stats(buf),tp=peak4(buf),tpDb=tp>0?20*Math.log10(tp):-120;
+  const crest=s.rms>0?20*Math.log10(tp/s.rms):0;
+  // Estimate stereo correlation and mono-fold compatibility using sampled frames.
+  let corr=1,sideRatio=0;
+  if(buf.numberOfChannels>=2){
+    const l=buf.getChannelData(0),r=buf.getChannelData(1);
+    let xy=0,xx=0,yy=0,mid=0,side=0;
+    const step=Math.max(1,Math.floor(buf.length/160000));
+    for(let i=0;i<buf.length;i+=step){
+      const x=l[i],y=r[i],m=(x+y)*.5,d=(x-y)*.5;
+      xy+=x*y;xx+=x*x;yy+=y*y;mid+=m*m;side+=d*d;
+    }
+    corr=xx&&yy?xy/Math.sqrt(xx*yy):1;
+    sideRatio=mid+side?side/(mid+side):0;
+  }
+  // Count clipped samples and estimate peak safety; do not reward excessive headroom.
+  let clipped=0,sampleCount=0;
+  for(let c=0;c<buf.numberOfChannels;c++){
+    const x=buf.getChannelData(c),step=Math.max(1,Math.floor(x.length/250000));
+    for(let i=0;i<x.length;i+=step){sampleCount++;if(Math.abs(x[i])>=.999)clipped++;}
+  }
+  const clipPct=sampleCount?clipped/sampleCount*100:0;
+  const peakScore=tpDb<=-1.0?100:tpDb<=-.3?88:tpDb<0?65:0;
+  // Broad guardrails, not a claim that one crest factor is universally ideal.
+  const dynamicsScore=crest>=7&&crest<=20?100:crest>=5&&crest<7?82:crest>20&&crest<=24?82:crest>=3&&crest<5?60:crest>24?60:35;
+  // Mono compatibility: penalize meaningful negative correlation, not narrow/centered mixes.
+  const stereoScore=buf.numberOfChannels===1?80:(corr>=0?100:corr>=-.1?80:corr>=-.3?55:25);
+  const clippingScore=clipPct===0?100:clipPct<.01?75:clipPct<.1?40:0;
+  const loud=kWeightedLufs(buf);
+  // Loudness is reported separately; scoring rewards neither -14 LUFS nor loudness maximization.
+  const loudnessScore=Number.isFinite(loud)?(loud>-8?55:loud>-10?75:loud>-24?100:loud>-30?85:65):50;
+  const total=Math.round(dynamicsScore*.30+peakScore*.25+stereoScore*.20+clippingScore*.15+loudnessScore*.10);
+  return {total,dynamics:dynamicsScore,peak:peakScore,stereo:stereoScore,loudness:loudnessScore,
+    crest:crest.toFixed(1),tp:tpDb.toFixed(1),corr:corr.toFixed(2),side:(sideRatio*100).toFixed(1),clip:clipPct.toFixed(4),lufs:Number.isFinite(loud)?loud.toFixed(1):"—"};
 }
 function showNaturalSoundScore(buf){
   const q=naturalSoundScore(buf);
   $("naturalScore").textContent=q.total;
-  $("scoreDynamics").textContent=q.dynamics+"/100";
-  $("scoreHeadroom").textContent=q.peak+"/100";
-  $("scoreStereo").textContent=q.stereo+"/100";
-  $("scoreLoudness").textContent=q.loudness+"/100";
-  $("scoreLabel").textContent=q.total>=85?"Strong technical balance":q.total>=70?"Good — review component scores":q.total>=50?"Needs a focused mix review":"Check dynamics, peaks and balance";
+  $("scoreDynamics").textContent=q.crest+" dB crest · "+q.dynamics+"/100";
+  $("scoreHeadroom").textContent=q.tp+" dBTP · "+q.peak+"/100";
+  $("scoreStereo").textContent=q.corr+" corr · "+q.stereo+"/100";
+  $("scoreLoudness").textContent=q.lufs+" LUFS · "+q.loudness+"/100";
+  $("scoreLabel").textContent=q.total>=90?"Strong measured technical balance":q.total>=75?"Generally healthy — inspect details":q.total>=55?"Review dynamics, peaks or stereo":"Potential technical issues detected";
+  const note=document.querySelector(".score-panel .footnote");
+  if(note)note.textContent="Heuristic mix-health indicator based on crest factor, true-peak headroom, mono compatibility and loudness guardrails. It cannot measure musicality, vocal expression or human authorship. No single score guarantees a good-sounding master.";
 }
 
 function peak4(buf){let peak=0;for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=0;i<a.length;i++){const v=a[i];peak=Math.max(peak,Math.abs(v));if(i){const p=a[i-1];for(let k=1;k<4;k++)peak=Math.max(peak,Math.abs(p+(v-p)*k/4));}}}return peak;}

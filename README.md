@@ -39,3 +39,10 @@ Recent desktop Chrome, Edge and Firefox are recommended. Safari support depends 
 ## License
 No third-party source code is bundled. Add a license file before public redistribution.
 \n\n## V1.1 update\n\n- Added a transparent Natural Sound Score based on dynamics, peak headroom, stereo integrity, and loudness balance.\n- The score is an engineering heuristic, not an AI detector or authorship estimate.\n- Updated the repository link in the header.\n
+## V1.2 scoring correction
+
+- Replaced fixed-target crest scoring with broad dynamics guardrails.
+- True-peak headroom no longer rewards very low peaks as inherently better.
+- Stereo score measures mono-fold compatibility and does not reward correlation near +1 as a proxy for width.
+- Loudness is reported in LUFS; scoring uses broad overload guardrails rather than rewarding a fixed streaming target.
+- Score remains a heuristic mix-health indicator, not a measure of human authorship, musicality, or vocal expression.
