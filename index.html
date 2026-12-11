@@ -2,94 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d1118"><title>AI Humanizer Studio</title>
-<meta name="description" content="Local-first multistem audio humanization and mastering workstation.">
+<meta name="theme-color" content="#101216">
+<title>AI Humanizer Studio — V1.0</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#"><b>AH</b><span><strong>AI HUMANIZER STUDIO</strong><small>LOCAL AUDIO WORKSTATION · V1.1</small></span></a>
-  <div class="privacy"><i></i> AUDIO STAYS ON YOUR DEVICE</div>
-  <a class="repo" href="https://github.com/HumanizerStudio/humanizerstudio.github.io" target="_blank" rel="noreferrer">GITHUB ↗</a>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">AH</div><div><strong>AI HUMANIZER STUDIO</strong><small>V1.0 · HYBRID MASTERING</small></div></div>
+  <div class="top-actions"><span class="local-pill"><i></i> LOCAL PROCESSING</span><button id="resetBtn" class="ghost">Reset</button></div>
 </header>
 <main>
-<section class="hero"><div><label>AI MUSIC PROCESSING / RELEASE 1.1</label><h1>Humanize the sound.<br><em>Keep the music yours.</em></h1><p>Full-mix and multistem processing with hands-on DSP, loudness analysis, peak control and WAV export. No server upload required.</p></div><div class="hero-chip"><span>DSP ENGINE</span><b>WEB AUDIO</b><small>LOCAL · NON-DESTRUCTIVE SOURCE</small></div></section>
-<div class="layout">
-<aside class="panel sources">
-  <div class="heading"><span>01 / SESSION FILES</span><small>IMPORT AUDIO</small></div>
-  <label class="drop" id="drop"><input id="files" type="file" multiple accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a"><b>＋</b><strong>Drop mix or stems</strong><span>or browse audio files</span><small>WAV · MP3 · FLAC* · OGG · M4A*</small></label>
-  <div class="source-head"><b>TRACKS <span id="trackCount">0</span></b><button id="clear" class="link">CLEAR</button></div>
-  <div id="tracks" class="tracks"><p class="empty">No tracks loaded.</p></div>
-  <div class="privacy-note"><b>Private by design</b><p>Decoding, processing and rendering happen locally in this browser. Nothing is uploaded by this app.</p></div>
-</aside>
-<section class="content">
-  <section class="panel">
-    <div class="heading"><span>02 / EDITOR</span><div class="tabs"><button class="tab selected" data-mode="full">FULL MIX</button><button class="tab" data-mode="stems">MULTISTEM</button></div></div>
-    <div class="editor-title"><div><h2 id="sessionTitle">New session</h2><p id="sessionInfo">Import audio to begin.</p></div><div class="transport"><button id="play" disabled>▶</button><button id="stop" disabled>■</button></div></div>
-    <div class="wave"><canvas id="wave" width="1400" height="180"></canvas><span id="waveEmpty">WAVEFORM PREVIEW</span></div>
-    <div class="seekrow"><span id="currentTime">00:00</span><input type="range" id="seek" min="0" max="1000" value="0" disabled><span id="totalTime">00:00</span></div>
-    <div class="mixer-head"><b>STEM MIXER</b><small>PER-TRACK LEVEL · PAN · MUTE · SOLO</small></div>
-    <div id="mixer" class="mixer"><p class="empty">Import multiple files to build a stem mix.</p></div>
+  <section class="welcome">
+    <div><div class="eyebrow">INDEPENDENT DSP ENGINE</div><h1>Give your mix <em>analog depth.</em></h1><p>Analyze, refine and master a stereo render with adaptive processing and hands-on control.</p></div>
+    <div class="version-card"><span>PROCESSING MODE</span><b>HYBRID / ADAPTIVE</b><small>Automatic starting point · editable modules</small></div>
   </section>
-
-  <section class="panel">
-    <div class="heading"><span>03 / HUMANIZATION & TONE</span><small>ADAPTIVE QUALITY PROCESSING</small></div>
-    <div class="module-grid">
-      <div class="module"><div><b>MICRO-DYNAMICS</b><output id="dynVal">12%</output></div><p>Adaptive transient shaping with conservative gain limits.</p><input id="dyn" type="range" min="0" max="40" value="12"></div>
-      <div class="module"><div><b>TAPE SATURATION</b><output id="satVal">10%</output></div><p>Gentle four-step interpolated harmonic coloration.</p><input id="sat" type="range" min="0" max="50" value="10"></div>
-      <div class="module"><div><b>WOW & FLUTTER</b><output id="wowVal">3%</output></div><p>Optional, very subtle modulation; off by default.</p><input id="wow" type="range" min="0" max="20" value="3"></div>
-      <div class="module"><div><b>ANALOG NOISE</b><output id="noiseVal">0%</output></div><p>Optional low-level texture; off by default.</p><input id="noise" type="range" min="0" max="20" value="0"></div>
-      <div class="module"><div><b>STEREO WIDTH</b><output id="widthVal">100%</output></div><p>Mid/side width adjustment.</p><input id="width" type="range" min="50" max="150" value="100"></div>
-      <div class="module"><div><b>HIGH-PASS FILTER</b><output id="hpVal">20 Hz</output></div><p>Remove unwanted subsonic energy.</p><input id="hp" type="range" min="20" max="120" value="20"></div>
-    </div>
-    <div class="row-actions"><button id="reset" class="secondary">RESET DSP</button><label class="toggle"><input id="adaptive" type="checkbox" checked> Adaptive processing</label><label class="toggle"><input id="dither" type="checkbox" checked> Dither 16/24-bit export</label></div>
-  </section>
-
-  <section class="panel">
-    <div class="heading"><span>04 / MASTERING</span><small>OUTPUT STAGE</small></div>
-    <div class="master-grid">
-      <label>LOUDNESS TARGET<select id="target"><option value="-14">-14 LUFS · streaming reference</option><option value="-16">-16 LUFS · quieter</option><option value="-12">-12 LUFS · louder</option><option value="-9">-9 LUFS · dense</option><option value="off">No loudness normalization</option></select></label>
-      <label>TRUE-PEAK CEILING<select id="ceiling"><option value="-1">-1.0 dBTP</option><option value="-1.5">-1.5 dBTP</option><option value="-2">-2.0 dBTP</option><option value="-0.5">-0.5 dBTP</option></select></label>
-      <label>EXPORT FORMAT<select id="format"><option value="24">WAV · 24-bit PCM</option><option value="32">WAV · 32-bit float</option><option value="16">WAV · 16-bit PCM</option></select></label>
-      <label>CHANNEL OUTPUT<select id="channels"><option value="stereo">Stereo</option><option value="mono">Mono sum</option></select></label>
-    </div>
-    <div class="master-note">Integrated loudness uses a browser-side BS.1770-style K-weighting and gating implementation. True-peak protection uses 4× interpolation estimates plus a safety margin. Always verify final masters with a dedicated certified meter.</div>
-  </section>
-
-  <section class="panel score-panel">
-    <div class="heading"><span>05 / QUALITY & NATURALNESS</span><small>MEASURED AUDIO DIAGNOSTICS · NOT AI DETECTION</small></div>
-    <div class="score-layout">
-      <div class="score-main"><strong id="naturalScore">—</strong><span>/ 100</span><small id="scoreLabel">Render audio to calculate</small></div>
-      <div class="score-details">
-        <div><span>Audio quality</span><b id="scoreQuality">—</b></div>
-        <div><span>Naturalness proxies</span><b id="scoreNatural">—</b></div>
-        <div><span>Production balance</span><b id="scoreProduction">—</b></div>
-        <div><span>Technical integrity</span><b id="scoreTechnical">—</b></div>
+  <section class="workspace">
+    <div class="panel import-panel">
+      <div class="section-head"><div><span class="eyebrow">01 / SOURCE</span><h2>Audio session</h2></div><span id="fileStatus" class="status">NO FILE LOADED</span></div>
+      <label class="dropzone" id="dropzone" for="fileInput"><input id="fileInput" type="file" accept="audio/wav,audio/x-wav,audio/*"><div class="upload-icon">↑</div><b>Drop a WAV file here</b><span>or browse your device · stereo recommended</span><small>Processing runs locally in this browser. No upload.</small></label>
+      <div class="track-meta" id="trackMeta"><span>—</span><span>—</span><span>—</span></div>
+      <div class="wave-wrap"><canvas id="waveform" width="1000" height="150"></canvas><div class="wave-empty" id="waveEmpty">Your waveform will appear here</div></div>
+      <div class="transport">
+        <button id="playBtn" class="primary" disabled>▶ Play</button><button id="stopBtn" class="ghost" disabled>■ Stop</button>
+        <button id="bypassBtn" class="ghost" disabled>◎ Compare: Processed</button>
+        <div class="transport-time" id="timeReadout">00:00 / 00:00</div>
       </div>
+      <div class="progress"><div id="progressBar"></div></div>
     </div>
-    <div class="diagnostic-grid">
-      <div><small>SHORT-TERM DYNAMICS</small><b id="diagDynamics">—</b></div>
-      <div><small>SPECTRAL BRIGHTNESS</small><b id="diagBrightness">—</b></div>
-      <div><small>TRANSIENT ACTIVITY</small><b id="diagTransients">—</b></div>
-      <div><small>STEREO SIDE ENERGY</small><b id="diagStereo">—</b></div>
-    </div>
-    <p class="footnote" id="scoreFootnote">Scores are heuristic audio diagnostics. They cannot determine whether a recording is human-made, predict ARCcloud or other distributor decisions, or guarantee artistic quality.</p>
+    <aside class="panel analysis-panel">
+      <div class="section-head"><div><span class="eyebrow">02 / INTELLIGENCE</span><h2>Mix analysis</h2></div><button id="analyzeBtn" class="mini" disabled>↻ Analyze</button></div>
+      <div class="metrics">
+        <div class="metric"><span>PEAK</span><b id="peakVal">—</b><small>dBFS</small></div>
+        <div class="metric"><span>RMS</span><b id="rmsVal">—</b><small>dBFS</small></div>
+        <div class="metric"><span>STEREO</span><b id="stereoVal">—</b><small>correlation</small></div>
+        <div class="metric"><span>BRIGHTNESS</span><b id="brightVal">—</b><small>centroid</small></div>
+      </div>
+      <div class="analysis-note" id="analysisNote">Import audio to generate a starting analysis and adaptive settings.</div>
+      <div class="analysis-footer"><span class="dot"></span> ADAPTIVE ENGINE <b id="engineState">STANDBY</b></div>
+    </aside>
   </section>
-  <section class="panel analysis">
-    <div class="heading"><span>07 / ANALYSIS</span><small>INPUT / RENDER</small></div>
-    <div class="metrics">
-      <div><small>INPUT LUFS-I*</small><b id="inLufs">—</b></div><div><small>OUTPUT LUFS-I*</small><b id="outLufs">—</b></div>
-      <div><small>TRUE PEAK*</small><b id="peak">—</b></div><div><small>RMS</small><b id="rms">—</b></div>
-      <div><small>DURATION</small><b id="duration">—</b></div><div><small>SAMPLE RATE</small><b id="rate">—</b></div>
+  <section class="panel chain-panel">
+    <div class="section-head"><div><span class="eyebrow">03 / PROCESSING</span><h2>Mastering chain</h2><p class="sub">Adaptive values are starting suggestions. Adjust any control to taste.</p></div><button id="applyBtn" class="primary" disabled>✦ Apply & Render</button></div>
+    <div class="chain-grid">
+      <article class="module">
+        <div class="module-head"><div><span class="module-num">01</span><b>Corrective EQ</b></div><label class="toggle"><input type="checkbox" id="eqOn" checked><span></span></label></div>
+        <p>Broad tonal balance and low-frequency cleanup.</p>
+        <div class="control"><label>Low shelf <output id="eqLowOut">0 dB</output></label><input id="eqLow" type="range" min="-6" max="6" step=".1" value="0"></div>
+        <div class="control"><label>Presence <output id="eqMidOut">0 dB</output></label><input id="eqMid" type="range" min="-6" max="6" step=".1" value="0"></div>
+        <div class="control"><label>High shelf <output id="eqHighOut">0 dB</output></label><input id="eqHigh" type="range" min="-6" max="6" step=".1" value="0"></div>
+      </article>
+      <article class="module">
+        <div class="module-head"><div><span class="module-num">02</span><b>Stereo management</b></div><label class="toggle"><input type="checkbox" id="stereoOn" checked><span></span></label></div>
+        <p>Mono bass and controlled high-frequency stereo.</p>
+        <div class="control"><label>Mono low below <output id="monoLowOut">120 Hz</output></label><input id="monoLow" type="range" min="40" max="250" step="5" value="120"></div>
+        <div class="control"><label>Mono high above <output id="monoHighOut">12 kHz</output></label><input id="monoHigh" type="range" min="6000" max="18000" step="250" value="12000"></div>
+        <div class="control"><label>Width <output id="widthOut">100%</output></label><input id="width" type="range" min="50" max="140" step="1" value="100"></div>
+      </article>
+      <article class="module">
+        <div class="module-head"><div><span class="module-num">03</span><b>Dynamics & punch</b></div><label class="toggle"><input type="checkbox" id="punchOn" checked><span></span></label></div>
+        <p>Transient emphasis with restrained peak control.</p>
+        <div class="control"><label>Punch <output id="punchOut">12%</output></label><input id="punch" type="range" min="0" max="50" value="12"></div>
+        <div class="control"><label>De-esser <output id="deessOut">15%</output></label><input id="deess" type="range" min="0" max="70" value="15"></div>
+        <div class="control"><label>Soft clip <output id="clipOut">8%</output></label><input id="clip" type="range" min="0" max="40" value="8"></div>
+      </article>
+      <article class="module">
+        <div class="module-head"><div><span class="module-num">04</span><b>Artifact refinement</b></div><label class="toggle"><input type="checkbox" id="refineOn" checked><span></span></label></div>
+        <p>Subtle high-band smoothing and modulated comb coloration.</p>
+        <div class="control"><label>De-chirp <output id="dechirpOut">8%</output></label><input id="dechirp" type="range" min="0" max="35" value="8"></div>
+        <div class="control"><label>De-ess / soften <output id="softOut">12%</output></label><input id="soft" type="range" min="0" max="50" value="12"></div>
+      </article>
+      <article class="module">
+        <div class="module-head"><div><span class="module-num">05</span><b>Analog character</b></div><label class="toggle"><input type="checkbox" id="analogOn" checked><span></span></label></div>
+        <p>Harmonic enrichment, warmth and tape-style saturation.</p>
+        <div class="control"><label>Analog life <output id="lifeOut">10%</output></label><input id="life" type="range" min="0" max="40" value="10"></div>
+        <div class="control"><label>Warmth <output id="warmOut">8%</output></label><input id="warm" type="range" min="0" max="40" value="8"></div>
+        <div class="control"><label>Exciter <output id="exciterOut">5%</output></label><input id="exciter" type="range" min="0" max="30" value="5"></div>
+      </article>
+      <article class="module">
+        <div class="module-head"><div><span class="module-num">06</span><b>Finishing</b></div><label class="toggle"><input type="checkbox" id="finishOn" checked><span></span></label></div>
+        <p>Optional tape hiss, fades and output ceiling.</p>
+        <div class="control"><label>Tape hiss <output id="hissOut">0%</output></label><input id="hiss" type="range" min="0" max="5" step=".1" value="0"></div>
+        <div class="control"><label>Fade in <output id="fadeInOut">0.0 s</output></label><input id="fadeIn" type="range" min="0" max="5" step=".1" value="0"></div>
+        <div class="control"><label>Fade out <output id="fadeOutOut">0.0 s</output></label><input id="fadeOut" type="range" min="0" max="8" step=".1" value="0"></div>
+      </article>
     </div>
-    <p class="footnote">*Browser metering is an engineering estimate, not a certified compliance measurement. Results vary with browser, codec and resampling implementation.</p>
+    <div class="hardware-row">
+      <div><b>Analog output stage</b><small>Choose the final nonlinear character.</small></div>
+      <select id="hardware"><option value="soft">Soft-knee diode</option><option value="console">Console</option><option value="tube">Vacuum tube</option><option value="tape">Magnetic tape</option><option value="off">Off</option></select>
+      <div class="master-control"><label>Output trim <output id="trimOut">-1.0 dB</output></label><input id="trim" type="range" min="-6" max="3" step=".1" value="-1"></div>
+    </div>
   </section>
-  <div class="render-row"><button id="render" class="primary" disabled>✦ RENDER MASTER</button><button id="export" class="secondary" disabled>↓ EXPORT WAV</button></div>
-  <div id="progress" class="progress" hidden><div><span id="progressText">Preparing…</span><b id="progressPct">0%</b></div><i><span id="bar"></span></i></div>
-  <p id="status" role="status">Import audio to start your session.</p>
-</section>
-</div>
+  <section class="panel export-panel">
+    <div class="section-head"><div><span class="eyebrow">04 / DELIVERY</span><h2>Export master</h2><p class="sub">Render first, then export the processed audio.</p></div><div class="export-controls"><select id="bitDepth"><option value="16">16-bit PCM</option><option value="24" selected>24-bit PCM</option><option value="32">32-bit float</option></select><button id="exportBtn" class="primary" disabled>↓ Export WAV</button></div></div>
+    <div class="render-status" id="renderStatus"><span class="dot"></span> Waiting for audio</div>
+    <div class="disclaimer">This is an independent audio-processing tool. It can alter tone, dynamics and stereo characteristics, but cannot change the underlying performance or guarantee any result from AI-detection systems. Always audition at matched loudness.</div>
+  </section>
+  <footer>AI HUMANIZER STUDIO V1.0 <span>INDEPENDENT DSP · BROWSER-BASED · NO CLOUD UPLOAD</span></footer>
 </main>
-<footer><span>AI HUMANIZER STUDIO · V1.1</span><span>LOCAL-FIRST DSP · NO AI-PROVENANCE REMOVAL</span></footer>
 <script src="app.js"></script>
 </body></html>
