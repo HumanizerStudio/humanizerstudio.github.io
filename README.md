@@ -1,4 +1,4 @@
-# AI Humanizer Studio V1.0
+# AI Humanizer Studio V1.0.1
 
 Independent browser-based stereo mastering application. Built as a GitHub Pages static site with a custom JavaScript DSP engine. Audio is decoded and processed locally in the browser; there is no upload endpoint or backend.
 
@@ -19,22 +19,40 @@ Then visit `http://localhost:8000`.
 
 No build step, npm install, API key, or server is required.
 
-## V1.0 features
-- WAV/audio file import and browser-local decoding.
-- Basic peak, RMS, stereo-correlation and brightness analysis.
-- Hybrid workflow: adaptive starting settings plus editable controls.
+## V1.0.1 improvements
+- Fixed asynchronous WAV import by awaiting `File.arrayBuffer()` before decoding.
+- Fixed pause/resume and original/processed audition switching.
+- FFT-based spectral analysis using an 8192-point Hann-windowed excerpt.
+- Spectral centroid, high-band energy ratio, spectral flatness, sample peak, estimated 4× true peak, RMS and stereo correlation.
+- Conservative adaptive settings driven by spectral and stereo measurements.
+- 4× cubic inter-sample peak reconstruction, linked-stereo lookahead peak detection, 5 ms lookahead, 80 ms release and adjustable output ceiling.
+- Mono/stereo input validation; multichannel sources must be downmixed to stereo before import.
+- Offline render to WAV PCM 16-bit, PCM 24-bit, or 32-bit float.
+- Included dependency-free Node.js DSP smoke tests.
+
+## V1.0 features retained
 - Broad 3-band EQ, low/high stereo management, width, transient punch, high-band softening/de-essing, modulated short-delay comb coloration, harmonic exciter, saturation/warmth, optional tape hiss, fades, output trim and selectable nonlinear output character.
 - Original/processed playback comparison.
-- Offline render to WAV PCM 16-bit, PCM 24-bit, or 32-bit float.
+- Waveform overview and local processing.
 
-## Processing notes and limitations
-- This is an independent implementation inspired by general mastering concepts documented in Humanizer Mastering 1.2.3. It does not copy or use that application's code, binaries, presets, or proprietary implementation.
-- The adaptive analyzer uses conservative heuristics; it is not a trained AI model.
+## DSP and measurement notes
+- The adaptive analyzer uses deterministic DSP heuristics; it is not a trained AI model.
+- The FFT analyzer examines an 8192-sample centered mono excerpt with a Hann window. For very short clips, the excerpt is zero-padded.
+- The displayed true-peak figure is a 4× cubic-interpolation estimate, not a standards-certified ITU-R BS.1770 meter.
+- The limiter uses the same 4× inter-sample reconstruction estimate, linked stereo peak detection, a 5 ms lookahead window and an 80 ms release. It is not a substitute for a validated commercial true-peak limiter in broadcast or compliance-critical delivery.
 - “De-chirp” is a restrained modulated short-delay comb coloration effect, not source separation or semantic artifact detection.
 - “Mono low” and “mono high” are simplified frequency-dependent stereo-width controls, not perfect linear-phase crossovers.
-- The peak display and limiter/soft-clipping stage are sample-peak oriented. This release does not include oversampled true-peak limiting or standards-certified LUFS measurement.
-- Browser memory and processing speed depend on the device and file length. For large files, use shorter sections or a desktop browser.
-- Processing cannot change the underlying performance or guarantee any result from AI-detection systems. Always compare at matched loudness and retain the original source.
+- Loudness normalization and standards-certified LUFS measurement are not included in V1.0.1.
+- Processing cannot change the underlying performance or guarantee any result from AI-detection systems. Always audition at matched loudness and retain the original source.
+
+## Validation
+Run:
+
+```bash
+node tests/dsp-smoke-test.js
+```
+
+The tests use synthetic stereo WAV-like buffers (sine, transient and silence) to verify analyzer output, spectral centroid behavior and limiter ceiling behavior. They do not replace listening tests on real AI-generated program material.
 
 ## Browser support
 Modern Chromium, Firefox and Safari with Web Audio API support. A secure context or localhost is recommended.
@@ -43,3 +61,4 @@ Modern Chromium, Firefox and Safari with Web Audio API support. A secure context
 - `index.html` — application interface
 - `styles.css` — responsive visual design
 - `app.js` — analysis, DSP, playback and WAV export
+- `tests/dsp-smoke-test.js` — dependency-free DSP smoke tests

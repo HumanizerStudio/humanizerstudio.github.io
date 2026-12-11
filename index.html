@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark">AH</div><div><strong>AI HUMANIZER STUDIO</strong><small>V1.0 · HYBRID MASTERING</small></div></div>
+  <div class="brand"><div class="brand-mark">AH</div><div><strong>AI HUMANIZER STUDIO</strong><small>V1.0.1 · HYBRID MASTERING</small></div></div>
   <div class="top-actions"><span class="local-pill"><i></i> LOCAL PROCESSING</span><button id="resetBtn" class="ghost">Reset</button></div>
 </header>
 <main>
@@ -32,10 +32,13 @@
     <aside class="panel analysis-panel">
       <div class="section-head"><div><span class="eyebrow">02 / INTELLIGENCE</span><h2>Mix analysis</h2></div><button id="analyzeBtn" class="mini" disabled>↻ Analyze</button></div>
       <div class="metrics">
-        <div class="metric"><span>PEAK</span><b id="peakVal">—</b><small>dBFS</small></div>
+        <div class="metric"><span>SAMPLE PEAK</span><b id="peakVal">—</b><small>dBFS</small></div>
+        <div class="metric"><span>TRUE PEAK (4×)</span><b id="truePeakVal">—</b><small>dBTP estimate</small></div>
         <div class="metric"><span>RMS</span><b id="rmsVal">—</b><small>dBFS</small></div>
         <div class="metric"><span>STEREO</span><b id="stereoVal">—</b><small>correlation</small></div>
-        <div class="metric"><span>BRIGHTNESS</span><b id="brightVal">—</b><small>centroid</small></div>
+        <div class="metric"><span>CENTROID</span><b id="brightVal">—</b><small>Hz</small></div>
+        <div class="metric"><span>HIGH BAND</span><b id="highBandVal">—</b><small>energy above 8 kHz</small></div>
+        <div class="metric"><span>SPECTRAL FLATNESS</span><b id="flatnessVal">—</b><small>0–1</small></div>
       </div>
       <div class="analysis-note" id="analysisNote">Import audio to generate a starting analysis and adaptive settings.</div>
       <div class="analysis-footer"><span class="dot"></span> ADAPTIVE ENGINE <b id="engineState">STANDBY</b></div>
@@ -85,6 +88,12 @@
         <div class="control"><label>Fade in <output id="fadeInOut">0.0 s</output></label><input id="fadeIn" type="range" min="0" max="5" step=".1" value="0"></div>
         <div class="control"><label>Fade out <output id="fadeOutOut">0.0 s</output></label><input id="fadeOut" type="range" min="0" max="8" step=".1" value="0"></div>
       </article>
+      <article class="module limiter-module">
+        <div class="module-head"><div><span class="module-num">07</span><b>True-peak limiter</b></div><label class="toggle"><input type="checkbox" id="limiterOn" checked><span></span></label></div>
+        <p>4× oversampled linked-stereo peak control with lookahead and smooth release.</p>
+        <div class="control"><label>Output ceiling <output id="ceilingOut">-1.0 dBTP</output></label><input id="ceiling" type="range" min="-3" max="0" step=".1" value="-1"></div>
+        <div class="limiter-info">4× oversampling · 5 ms lookahead · 80 ms release</div>
+      </article>
     </div>
     <div class="hardware-row">
       <div><b>Analog output stage</b><small>Choose the final nonlinear character.</small></div>
@@ -97,7 +106,7 @@
     <div class="render-status" id="renderStatus"><span class="dot"></span> Waiting for audio</div>
     <div class="disclaimer">This is an independent audio-processing tool. It can alter tone, dynamics and stereo characteristics, but cannot change the underlying performance or guarantee any result from AI-detection systems. Always audition at matched loudness.</div>
   </section>
-  <footer>AI HUMANIZER STUDIO V1.0 <span>INDEPENDENT DSP · BROWSER-BASED · NO CLOUD UPLOAD</span></footer>
+  <footer>AI HUMANIZER STUDIO V1.0.1 <span>INDEPENDENT DSP · BROWSER-BASED · NO CLOUD UPLOAD</span></footer>
 </main>
 <script src="app.js"></script>
 </body></html>
