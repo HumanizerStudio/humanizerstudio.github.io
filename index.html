@@ -1,112 +1,30 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101216">
-<title>AI Humanizer Studio — V1.0</title>
-<link rel="stylesheet" href="styles.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d17"><title>AI Humanizer Studio V1.1</title><link rel="stylesheet" href="styles.css"></head>
 <body>
-<header class="topbar">
-  <div class="brand"><div class="brand-mark">AH</div><div><strong>AI HUMANIZER STUDIO</strong><small>V1.0.1 · HYBRID MASTERING</small></div></div>
-  <div class="top-actions"><span class="local-pill"><i></i> LOCAL PROCESSING</span><button id="resetBtn" class="ghost">Reset</button></div>
-</header>
+<header class="topbar"><div class="brand"><div class="brand-mark">AH</div><div><strong>AI HUMANIZER STUDIO</strong><small>V1.1 · ARTIFACT REDUCTION / HUMANIZATION / MASTERING</small></div></div><div class="top-actions"><span class="local-pill"><i></i> LOCAL DSP · NO UPLOAD</span><button id="resetBtn" class="ghost">Reset</button></div></header>
 <main>
-  <section class="welcome">
-    <div><div class="eyebrow">INDEPENDENT DSP ENGINE</div><h1>Give your mix <em>analog depth.</em></h1><p>Analyze, refine and master a stereo render with adaptive processing and hands-on control.</p></div>
-    <div class="version-card"><span>PROCESSING MODE</span><b>HYBRID / ADAPTIVE</b><small>Automatic starting point · editable modules</small></div>
-  </section>
-  <section class="workspace">
-    <div class="panel import-panel">
-      <div class="section-head"><div><span class="eyebrow">01 / SOURCE</span><h2>Audio session</h2></div><span id="fileStatus" class="status">NO FILE LOADED</span></div>
-      <label class="dropzone" id="dropzone" for="fileInput"><input id="fileInput" type="file" accept="audio/wav,audio/x-wav,audio/*"><div class="upload-icon">↑</div><b>Drop a WAV file here</b><span>or browse your device · stereo recommended</span><small>Processing runs locally in this browser. No upload.</small></label>
-      <div class="track-meta" id="trackMeta"><span>—</span><span>—</span><span>—</span></div>
-      <div class="wave-wrap"><canvas id="waveform" width="1000" height="150"></canvas><div class="wave-empty" id="waveEmpty">Your waveform will appear here</div></div>
-      <div class="transport">
-        <button id="playBtn" class="primary" disabled>▶ Play</button><button id="stopBtn" class="ghost" disabled>■ Stop</button>
-        <button id="bypassBtn" class="ghost" disabled>◎ Compare: Processed</button>
-        <div class="transport-time" id="timeReadout">00:00 / 00:00</div>
-      </div>
-      <div class="progress"><div id="progressBar"></div></div>
-    </div>
-    <aside class="panel analysis-panel">
-      <div class="section-head"><div><span class="eyebrow">02 / INTELLIGENCE</span><h2>Mix analysis</h2></div><button id="analyzeBtn" class="mini" disabled>↻ Analyze</button></div>
-      <div class="metrics">
-        <div class="metric"><span>SAMPLE PEAK</span><b id="peakVal">—</b><small>dBFS</small></div>
-        <div class="metric"><span>TRUE PEAK (4×)</span><b id="truePeakVal">—</b><small>dBTP estimate</small></div>
-        <div class="metric"><span>RMS</span><b id="rmsVal">—</b><small>dBFS</small></div>
-        <div class="metric"><span>STEREO</span><b id="stereoVal">—</b><small>correlation</small></div>
-        <div class="metric"><span>CENTROID</span><b id="brightVal">—</b><small>Hz</small></div>
-        <div class="metric"><span>HIGH BAND</span><b id="highBandVal">—</b><small>energy above 8 kHz</small></div>
-        <div class="metric"><span>SPECTRAL FLATNESS</span><b id="flatnessVal">—</b><small>0–1</small></div>
-      </div>
-      <div class="analysis-note" id="analysisNote">Import audio to generate a starting analysis and adaptive settings.</div>
-      <div class="analysis-footer"><span class="dot"></span> ADAPTIVE ENGINE <b id="engineState">STANDBY</b></div>
-    </aside>
-  </section>
-  <section class="panel chain-panel">
-    <div class="section-head"><div><span class="eyebrow">03 / PROCESSING</span><h2>Mastering chain</h2><p class="sub">Adaptive values are starting suggestions. Adjust any control to taste.</p></div><button id="applyBtn" class="primary" disabled>✦ Apply & Render</button></div>
-    <div class="chain-grid">
-      <article class="module">
-        <div class="module-head"><div><span class="module-num">01</span><b>Corrective EQ</b></div><label class="toggle"><input type="checkbox" id="eqOn" checked><span></span></label></div>
-        <p>Broad tonal balance and low-frequency cleanup.</p>
-        <div class="control"><label>Low shelf <output id="eqLowOut">0 dB</output></label><input id="eqLow" type="range" min="-6" max="6" step=".1" value="0"></div>
-        <div class="control"><label>Presence <output id="eqMidOut">0 dB</output></label><input id="eqMid" type="range" min="-6" max="6" step=".1" value="0"></div>
-        <div class="control"><label>High shelf <output id="eqHighOut">0 dB</output></label><input id="eqHigh" type="range" min="-6" max="6" step=".1" value="0"></div>
-      </article>
-      <article class="module">
-        <div class="module-head"><div><span class="module-num">02</span><b>Stereo management</b></div><label class="toggle"><input type="checkbox" id="stereoOn" checked><span></span></label></div>
-        <p>Mono bass and controlled high-frequency stereo.</p>
-        <div class="control"><label>Mono low below <output id="monoLowOut">120 Hz</output></label><input id="monoLow" type="range" min="40" max="250" step="5" value="120"></div>
-        <div class="control"><label>Mono high above <output id="monoHighOut">12 kHz</output></label><input id="monoHigh" type="range" min="6000" max="18000" step="250" value="12000"></div>
-        <div class="control"><label>Width <output id="widthOut">100%</output></label><input id="width" type="range" min="50" max="140" step="1" value="100"></div>
-      </article>
-      <article class="module">
-        <div class="module-head"><div><span class="module-num">03</span><b>Dynamics & punch</b></div><label class="toggle"><input type="checkbox" id="punchOn" checked><span></span></label></div>
-        <p>Transient emphasis with restrained peak control.</p>
-        <div class="control"><label>Punch <output id="punchOut">12%</output></label><input id="punch" type="range" min="0" max="50" value="12"></div>
-        <div class="control"><label>De-esser <output id="deessOut">15%</output></label><input id="deess" type="range" min="0" max="70" value="15"></div>
-        <div class="control"><label>Soft clip <output id="clipOut">8%</output></label><input id="clip" type="range" min="0" max="40" value="8"></div>
-      </article>
-      <article class="module">
-        <div class="module-head"><div><span class="module-num">04</span><b>Artifact refinement</b></div><label class="toggle"><input type="checkbox" id="refineOn" checked><span></span></label></div>
-        <p>Subtle high-band smoothing and modulated comb coloration.</p>
-        <div class="control"><label>De-chirp <output id="dechirpOut">8%</output></label><input id="dechirp" type="range" min="0" max="35" value="8"></div>
-        <div class="control"><label>De-ess / soften <output id="softOut">12%</output></label><input id="soft" type="range" min="0" max="50" value="12"></div>
-      </article>
-      <article class="module">
-        <div class="module-head"><div><span class="module-num">05</span><b>Analog character</b></div><label class="toggle"><input type="checkbox" id="analogOn" checked><span></span></label></div>
-        <p>Harmonic enrichment, warmth and tape-style saturation.</p>
-        <div class="control"><label>Analog life <output id="lifeOut">10%</output></label><input id="life" type="range" min="0" max="40" value="10"></div>
-        <div class="control"><label>Warmth <output id="warmOut">8%</output></label><input id="warm" type="range" min="0" max="40" value="8"></div>
-        <div class="control"><label>Exciter <output id="exciterOut">5%</output></label><input id="exciter" type="range" min="0" max="30" value="5"></div>
-      </article>
-      <article class="module">
-        <div class="module-head"><div><span class="module-num">06</span><b>Finishing</b></div><label class="toggle"><input type="checkbox" id="finishOn" checked><span></span></label></div>
-        <p>Optional tape hiss, fades and output ceiling.</p>
-        <div class="control"><label>Tape hiss <output id="hissOut">0%</output></label><input id="hiss" type="range" min="0" max="5" step=".1" value="0"></div>
-        <div class="control"><label>Fade in <output id="fadeInOut">0.0 s</output></label><input id="fadeIn" type="range" min="0" max="5" step=".1" value="0"></div>
-        <div class="control"><label>Fade out <output id="fadeOutOut">0.0 s</output></label><input id="fadeOut" type="range" min="0" max="8" step=".1" value="0"></div>
-      </article>
-      <article class="module limiter-module">
-        <div class="module-head"><div><span class="module-num">07</span><b>True-peak limiter</b></div><label class="toggle"><input type="checkbox" id="limiterOn" checked><span></span></label></div>
-        <p>4× oversampled linked-stereo peak control with lookahead and smooth release.</p>
-        <div class="control"><label>Output ceiling <output id="ceilingOut">-1.0 dBTP</output></label><input id="ceiling" type="range" min="-3" max="0" step=".1" value="-1"></div>
-        <div class="limiter-info">4× oversampling · 5 ms lookahead · 80 ms release</div>
-      </article>
-    </div>
-    <div class="hardware-row">
-      <div><b>Analog output stage</b><small>Choose the final nonlinear character.</small></div>
-      <select id="hardware"><option value="soft">Soft-knee diode</option><option value="console">Console</option><option value="tube">Vacuum tube</option><option value="tape">Magnetic tape</option><option value="off">Off</option></select>
-      <div class="master-control"><label>Output trim <output id="trimOut">-1.0 dB</output></label><input id="trim" type="range" min="-6" max="3" step=".1" value="-1"></div>
-    </div>
-  </section>
-  <section class="panel export-panel">
-    <div class="section-head"><div><span class="eyebrow">04 / DELIVERY</span><h2>Export master</h2><p class="sub">Render first, then export the processed audio.</p></div><div class="export-controls"><select id="bitDepth"><option value="16">16-bit PCM</option><option value="24" selected>24-bit PCM</option><option value="32">32-bit float</option></select><button id="exportBtn" class="primary" disabled>↓ Export WAV</button></div></div>
-    <div class="render-status" id="renderStatus"><span class="dot"></span> Waiting for audio</div>
-    <div class="disclaimer">This is an independent audio-processing tool. It can alter tone, dynamics and stereo characteristics, but cannot change the underlying performance or guarantee any result from AI-detection systems. Always audition at matched loudness.</div>
-  </section>
-  <footer>AI HUMANIZER STUDIO V1.0.1 <span>INDEPENDENT DSP · BROWSER-BASED · NO CLOUD UPLOAD</span></footer>
-</main>
-<script src="app.js"></script>
-</body></html>
+<section class="hero"><div><div class="eyebrow">INDEPENDENT HYBRID AUDIO ENGINE</div><h1>Restore the <em>human feel.</em></h1><p>Three-stage processing for AI-generated stereo mixes. Analyze first, adjust conservatively, then render locally.</p></div><div class="mode-card"><label for="profile">PROFILE</label><select id="profile"><option value="ballad">Melancholic Pop Ballad</option><option value="pop">Pop</option><option value="rock">Rock Ballad</option><option value="indie">Indie / Acoustic</option><option value="custom">Custom</option></select><label for="strength">ADAPTIVE STRENGTH <output id="strengthOut">35%</output></label><input id="strength" type="range" min="0" max="100" value="35"><label class="check"><input type="checkbox" id="adaptive" checked> Adaptive starting values</label></div></section>
+<section class="panel source"><div class="section-head"><div><span class="eyebrow">01 / SOURCE</span><h2>Audio session</h2></div><span id="fileStatus" class="status">NO FILE LOADED</span></div><label class="dropzone" id="dropzone" for="fileInput"><input id="fileInput" type="file" accept="audio/*"><span class="upload-icon">↑</span><b>Drop a WAV or audio file here</b><span>or browse your device · mono or stereo</span><small>Audio stays on this device. Large files require sufficient browser memory.</small></label><div class="track-meta" id="trackMeta"><span>No source loaded</span><span>—</span><span>—</span></div><div class="wave-wrap"><canvas id="waveform" width="1200" height="140"></canvas><div id="waveEmpty" class="wave-empty">Waveform preview appears here</div></div><div class="transport"><button id="playBtn" class="primary" disabled>▶ Play</button><button id="stopBtn" class="ghost" disabled>■ Stop</button><button id="compareBtn" class="ghost" disabled>◎ Compare original</button><span id="timeReadout">00:00 / 00:00</span><span class="spacer"></span><button id="analyzeBtn" class="ghost" disabled>Analyze source</button></div><div class="progress"><div id="progressBar"></div></div></section>
+<section class="analysis-grid"><div class="panel"><div class="section-head"><div><span class="eyebrow">02 / INTELLIGENCE</span><h2>Source analysis</h2></div><span id="engineState" class="status">STANDBY</span></div><div class="metrics"><div><small>PEAK</small><b id="peakVal">—</b><small>dBFS</small></div><div><small>RMS</small><b id="rmsVal">—</b><small>dBFS</small></div><div><small>STEREO CORR.</small><b id="corrVal">—</b><small>−1 to +1</small></div><div><small>CENTROID</small><b id="centroidVal">—</b><small>Hz</small></div><div><small>FLATNESS</small><b id="flatVal">—</b><small>0–1</small></div><div><small>HIGH ENERGY</small><b id="highVal">—</b><small>above 8 kHz</small></div></div><p id="analysisNote" class="note">Import audio to inspect its spectral and stereo characteristics.</p></div><div class="panel"><div class="section-head"><div><span class="eyebrow">03 / WORKFLOW</span><h2>Signal flow</h2></div></div><div class="flow"><div class="flow-step blue">01 <b>Artifact reduction</b><small>Spectral · Chirp · Transient · Phase</small></div><span>↓</span><div class="flow-step green">02 <b>Humanization</b><small>Dynamics · Harmonics · Texture · Space</small></div><span>↓</span><div class="flow-step purple">03 <b>Ballad mastering</b><small>EQ · De-ess · Glue · Saturation · Width · Limit</small></div></div></div></section>
+<section class="stage-grid">
+<article class="panel stage blue-stage"><div class="stage-title"><div><span class="eyebrow">STAGE 01</span><h2>AI Artifact Reduction</h2><p>Conservative repair of unwanted spectral and stereo textures.</p></div><label class="switch"><input type="checkbox" id="artifactOn" checked><span></span></label></div>
+<div class="control"><label>Spectral denoise <output id="spectralOut">22%</output></label><input id="spectral" type="range" min="0" max="70" value="22"><small>Adaptive STFT attenuation of low-level/noise-like bins; no source separation.</small></div>
+<div class="control"><label>Chirp / tonal resonance <output id="chirpOut">25%</output></label><input id="chirp" type="range" min="0" max="70" value="25"><small>Reduces narrow spectral outliers and persistent ringing.</small></div>
+<div class="control"><label>Transient smoothing <output id="transientOut">18%</output></label><input id="transient" type="range" min="0" max="60" value="18"><small>Softens excessive fast attacks while retaining musical transients.</small></div>
+<div class="control"><label>Phase / stereo correction <output id="phaseOut">20%</output></label><input id="phase" type="range" min="0" max="60" value="20"><small>Controls side energy when correlation indicates unstable width.</small></div></article>
+<article class="panel stage green-stage"><div class="stage-title"><div><span class="eyebrow">STAGE 02</span><h2>AI Humanization</h2><p>Restore gentle movement, harmonic body and natural space.</p></div><label class="switch"><input type="checkbox" id="humanOn" checked><span></span></label></div>
+<div class="control"><label>Dynamic breathing <output id="breathingOut">18%</output></label><input id="breathing" type="range" min="0" max="50" value="18"><small>Subtle envelope-dependent level shaping; not performance reconstruction.</small></div>
+<div class="control"><label>Harmonic enrichment <output id="harmonicsOut">16%</output></label><input id="harmonics" type="range" min="0" max="50" value="16"><small>Low-order saturation for density and musical body.</small></div>
+<div class="control"><label>Warm tone / texture <output id="textureOut">20%</output></label><input id="texture" type="range" min="0" max="50" value="20"><small>Gentle tape-like softening; optional noise is off by default.</small></div>
+<div class="control"><label>Stereo depth <output id="depthOut">18%</output></label><input id="depth" type="range" min="0" max="50" value="18"><small>Modest mid/side expansion with mono compatibility safeguards.</small></div></article>
+<article class="panel stage purple-stage"><div class="stage-title"><div><span class="eyebrow">STAGE 03</span><h2>6-Plugin Ballad Mastering</h2><p>Gentle, vocal-forward mastering with preserved dynamics.</p></div><label class="switch"><input type="checkbox" id="masterOn" checked><span></span></label></div>
+<div class="plugin"><b>1 · Tonal & corrective EQ</b><small>20–25 Hz HPF · +1 dB @ 90 Hz · −1.5 dB @ 320 Hz · +1.2 dB @ 2 kHz · +0.9 dB @ 12 kHz</small><label class="check"><input id="eqOn" type="checkbox" checked> Enable EQ</label></div>
+<div class="plugin"><b>2 · De-chirp & de-esser</b><small>Dynamic resonance control 3.5–5 kHz · soft de-essing 6–8.5 kHz</small><div class="control compact"><label>Amount <output id="deessOut">24%</output></label><input id="deess" type="range" min="0" max="60" value="24"></div></div>
+<div class="plugin"><b>3 · Glue compression</b><small>Opto-style · 1.7:1 · 40 ms attack · 200 ms release · parallel blend</small><div class="control compact"><label>Glue <output id="glueOut">22%</output></label><input id="glue" type="range" min="0" max="60" value="22"></div></div>
+<div class="plugin"><b>4 · Warmth & harmonic saturation</b><small>Warm tape lows · clean tube mids · restrained high-band drive</small><div class="control compact"><label>Saturation <output id="satOut">18%</output></label><input id="sat" type="range" min="0" max="50" value="18"></div></div>
+<div class="plugin"><b>5 · Stereo width & mono bass</b><small>Side low cut 85 Hz · restrained side presence · vocal stays centered</small><div class="control compact"><label>Width <output id="masterWidthOut">105%</output></label><input id="masterWidth" type="range" min="80" max="125" value="105"></div></div>
+<div class="plugin"><b>6 · Final limiting</b><small>Transparent linked peak control · −1.0 dBTP ceiling</small><div class="control compact"><label>Ceiling <output id="ceilingOut">−1.0 dB</output></label><input id="ceiling" type="range" min="-3" max="0" step="0.1" value="-1"></div></div>
+</article></section>
+<section class="panel delivery"><div class="section-head"><div><span class="eyebrow">04 / RENDER & DELIVERY</span><h2>Render your master</h2><p class="sub">All stages process locally in order. Export is non-destructive to your source file.</p></div><button id="renderBtn" class="primary" disabled>✦ Process audio</button></div><div class="render-meta"><div><small>OUTPUT SAMPLE RATE</small><b id="outRate">—</b></div><div><small>OUTPUT PEAK</small><b id="outPeak">—</b></div><div><small>OUTPUT RMS</small><b id="outRms">—</b></div><div><small>GAIN REDUCTION</small><b id="grVal">—</b></div></div><div class="export-row"><label>WAV format <select id="bitDepth"><option value="16">16-bit PCM</option><option value="24" selected>24-bit PCM</option><option value="32">32-bit float</option></select></label><button id="exportBtn" class="primary" disabled>↓ Export WAV</button><span id="renderStatus" class="note">Waiting for source audio.</span></div><p class="disclaimer">Technical note: this is deterministic browser DSP with adaptive heuristics, not a trained AI restoration model. It cannot reconstruct missing stems or guarantee removal of severe warbling, watery artifacts, or phase damage. Loudness is not certified LUFS; verify integrated LUFS and true peak with a calibrated meter before release.</p></section>
+<footer>AI HUMANIZER STUDIO V1.1 <span>INDEPENDENT DSP · GITHUB PAGES READY · LOCAL PROCESSING</span></footer>
+</main><script src="dsp.js"></script><script src="app.js"></script></body></html>
