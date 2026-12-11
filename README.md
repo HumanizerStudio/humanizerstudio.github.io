@@ -15,7 +15,7 @@ Open `http://localhost:8000` and import a mono or stereo audio file. For best co
 1. Extract this ZIP.
 2. Upload the contents of `AI-Humanizer-Studio-V1.1/` to the repository root (keep `index.html`, `styles.css`, `dsp.js`, and `app.js` together).
 3. In GitHub, open **Settings → Pages** and deploy from `main` / root.
-4. Open the Pages URL after deployment completes.
+4. Open the Pages URL after deployment completes. On iPhone, tap the full audio import panel and choose a local audio file from Files, iCloud Drive, or On My iPhone. If an iCloud file is not selectable, download it in Files first. The import field accepts WAV, MP3, M4A, AAC, FLAC, and AIFF; actual decoding depends on iOS Safari codec support.
 
 ## Signal flow
 
