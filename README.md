@@ -1,53 +1,40 @@
-# AI Humanizer Studio V1.1
+# AI Humanizer Studio — V1.0
 
-A static, GitHub Pages-ready audio refinement application. Processing runs locally in the browser; there is no upload endpoint, API key, npm dependency, or server-side audio processing.
+A local-first, static browser audio workstation for full-mix and multistem humanization, mixing, analysis and WAV rendering.
 
-## Run locally
+## Included
+- Full-mix processing (first imported file is the selected full mix).
+- Multistem mixing with per-track gain, pan, mute and solo.
+- Waveform preview, playback and seeking.
+- High-pass filtering, tape-style soft saturation, envelope transient shaping, wow/flutter-style resampling, optional noise and mid/side width.
+- BS.1770-inspired K-weighted integrated loudness estimate with block gating.
+- Loudness target gain constrained by a 4x linear-interpolation peak estimate.
+- Stereo or mono output; 16-bit, 24-bit PCM and 32-bit float WAV.
+- Optional TPDF dither for integer PCM exports.
+- All processing runs in the browser. No upload endpoint or analytics are included.
 
-```bash
-python3 -m http.server 8000
-```
+## GitHub Pages deployment
+1. Create a public or private GitHub repository named `ai-humanizer-studio`.
+2. Upload `index.html`, `styles.css`, `app.js`, `README.md`, and `.nojekyll` to the repository root.
+3. Go to **Settings → Pages**.
+4. Choose **Deploy from a branch**, select `main` and `/(root)`, then Save.
+5. Wait for the deployment. Typical URL: `https://YOUR-USERNAME.github.io/ai-humanizer-studio/`.
 
-Open `http://localhost:8000` and import a mono or stereo audio file. For best compatibility, use WAV. Browser memory is the main limit for long/high-resolution files.
+## Important technical limitations
+This is a self-contained browser V1.0, not a certified mastering suite or a reverse-engineering of another vendor's proprietary software.
 
-## Deploy to GitHub Pages
+- The K-weighting/loudness routine is a BS.1770-inspired approximation. It has not been validated against the full EBU test-vector suite, all channel layouts, or a certified meter. Do not treat its reading as delivery compliance.
+- The true-peak detector uses 4x linear interpolation, not a standards-grade oversampled reconstruction filter. The ceiling control is conservative but is not a guaranteed true-peak limiter.
+- Loudness normalization applies static gain and limits it by the estimated peak. It does not use lookahead limiting or loudness-range control.
+- The tape stage is a simple interpolated tanh waveshaper, not a physical tape model. The transient shaper is a single-band envelope process. Wow/flutter is an effect approximation, not measured tape transport behavior.
+- Full Mix mode uses the first imported file. Multistem mode sums active stems, with pan and gain. All stems must have the same sample rate; stems are assumed to start at time zero and share a common timeline.
+- Browser decoding support varies. FLAC/M4A decoding depends on browser and operating-system codecs. Long multitrack sessions may exceed memory limits.
+- 32-bit float WAV export is uncompressed float PCM. Integer exports support optional TPDF dither.
+- No AI provenance, watermark, C2PA metadata, or detection evasion is attempted. DSP processing cannot prove human authorship or guarantee platform/distributor classification.
+- Keep source backups and audition at matched loudness. Verify final deliverables with trusted metering and monitoring.
 
-1. Extract this ZIP.
-2. Upload the contents of `AI-Humanizer-Studio-V1.1/` to the repository root (keep `index.html`, `styles.css`, `dsp.js`, and `app.js` together).
-3. In GitHub, open **Settings → Pages** and deploy from `main` / root.
-4. Open the Pages URL after deployment completes. On iPhone, tap the full audio import panel and choose a local audio file from Files, iCloud Drive, or On My iPhone. If an iCloud file is not selectable, download it in Files first. The import field accepts WAV, MP3, M4A, AAC, FLAC, and AIFF; actual decoding depends on iOS Safari codec support.
+## Browser support
+Recent desktop Chrome, Edge and Firefox are recommended. Safari support depends on Web Audio codec capabilities and memory.
 
-## Signal flow
-
-1. **AI Artifact Reduction** — STFT spectral attenuation using an adaptive per-bin low-percentile floor, narrow-bin outlier attenuation, transient envelope smoothing, and conservative stereo-side correction.
-2. **AI Humanization** — low-level envelope-dependent gain shaping, low-order nonlinear harmonic enrichment, tape-like saturation, and restrained mid/side depth adjustment.
-3. **Six-stage ballad mastering** — high-pass and broad tonal EQ, high-band de-essing, linked opto-style glue compression, saturation, mid/side width with low-frequency side control, and linked peak limiting.
-
-## Important limitations
-
-- This is an independent deterministic DSP engine with heuristic adaptation, not a trained AI restoration model.
-- Spectral reduction is a conservative single-mix STFT process. It can reduce some steady/noise-like residue and narrow spectral spikes, but it cannot reliably identify every musical source or reconstruct missing stems.
-- Chirp handling is narrow-bin spectral outlier attenuation, not semantic detection or source separation.
-- Phase/stereo correction is a mid/side adjustment; it cannot repair all phase cancellation or restore an unknown original stereo image.
-- Dynamic breathing does not alter the underlying performance or create new human timing/pitch variation.
-- The final limiter is a lightweight linked peak controller, not a certified true-peak limiter. The displayed gain reduction is approximate.
-- Integrated LUFS is not measured or normalized. The ballad target is a suggested delivery goal (about −11 to −10 LUFS integrated with a −1 dBTP ceiling); verify it with a calibrated loudness/true-peak meter before release.
-- Always compare original and processed audio at matched loudness. Heavy processing can create artifacts or reduce fidelity.
-
-## Tests
-
-Requires Node.js 18+:
-
-```bash
-node tests/dsp-smoke-test.js
-```
-
-The smoke test exercises analysis, processing, stereo output, and silence handling with synthetic buffers. It is not a substitute for listening tests on real program material.
-
-## Files
-
-- `index.html` — UI and controls
-- `styles.css` — responsive dark interface
-- `dsp.js` — independent DSP algorithms
-- `app.js` — file import, adaptive settings, playback, rendering, and WAV export
-- `tests/dsp-smoke-test.js` — dependency-free smoke tests
+## License
+No third-party source code is bundled. Add a license file before public redistribution.
