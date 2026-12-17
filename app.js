@@ -1,4 +1,31 @@
 (()=>{"use strict";
+  // Appearance: persistent dark/light theme toggle.
+  const themeButton = $("themeToggle");
+  const root = document.documentElement;
+  const savedTheme = (() => {
+    try { return localStorage.getItem("ahs-theme"); } catch (_) { return null; }
+  })();
+  if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
+  function syncThemeButton() {
+    const light = root.dataset.theme === "light";
+    if (themeButton) {
+      themeButton.querySelector(".theme-icon").textContent = light ? "☾" : "☼";
+      themeButton.querySelector(".theme-label").textContent = light ? "DARK MODE" : "LIGHT MODE";
+      themeButton.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+      themeButton.title = light ? "Switch to dark theme" : "Switch to light theme";
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = light ? "#f3f6fb" : "#0b1020";
+  }
+  if (themeButton) {
+    syncThemeButton();
+    themeButton.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      try { localStorage.setItem("ahs-theme", root.dataset.theme); } catch (_) {}
+      syncThemeButton();
+    });
+  }
+
 const $=id=>document.getElementById(id),S={tracks:[],mode:"full",rendered:null,url:null,audio:new Audio(),busy:false};
 const ctx=new(window.AudioContext||window.webkitAudioContext)();
 const ids=["dyn","sat","wow","noise","width","hp"];
